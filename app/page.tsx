@@ -297,9 +297,7 @@ export default function Home() {
       </main>
 
       <p className="end t-dim">
-        <span>
-          © {profile.name} · built with Next.js · <kbd>Ctrl</kbd> <kbd>K</kbd> / <kbd>⌘</kbd> <kbd>K</kbd> for commands
-        </span>
+        <span>© {profile.name}</span>
         <a href="#top">↑ back to top</a>
       </p>
     </>

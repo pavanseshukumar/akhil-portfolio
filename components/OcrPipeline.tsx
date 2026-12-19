@@ -194,7 +194,6 @@ export default function OcrPipeline() {
     );
   };
 
-  const seen = fields.slice(0, Math.max(0, Math.min(step + 1, fields.length)));
   const fails = fields.filter((f) => !results[f.id].ok);
 
   return (
@@ -278,13 +277,20 @@ export default function OcrPipeline() {
           <span className="t-dim">[ocr]   </span>extracting fields{"\n"}
           <span className="t-op">{"{"}</span>
           {"\n"}
-          {seen.map((f, i) => {
+          {fields.map((f, i) => {
+            const pending = i > step;
             const reading = i === step && !done;
             const r = results[f.id];
             const v = values[f.id];
             const isFlash = flash?.id === f.id;
             return (
-              <span key={f.id + (isFlash ? flash.n : "")} className="ocr-line" data-flash={isFlash ? "" : undefined}>
+              <span
+                key={f.id + (isFlash ? flash.n : "") + (pending ? "-p" : "")}
+                className="ocr-line"
+                data-flash={isFlash ? "" : undefined}
+                data-pending={pending ? "" : undefined}
+                aria-hidden={pending || undefined}
+              >
                 {"  "}
                 <span className="t-key">&quot;{f.key}&quot;</span>
                 <span className="t-op">: </span>
@@ -296,7 +302,8 @@ export default function OcrPipeline() {
               </span>
             );
           })}
-          {done ? (
+          {!done && <span className="caret" />}
+          <span className="ocr-end" data-pending={done ? undefined : ""} aria-hidden={!done || undefined}>
             <>
               <span className="t-op">{"}"}</span>
               {"\n"}
@@ -316,11 +323,9 @@ export default function OcrPipeline() {
               )}
               {"\n"}
               <span className="t-dim">$ </span>
-              <span className="caret" />
+              {done && <span className="caret" />}
             </>
-          ) : (
-            <span className="caret" />
-          )}
+          </span>
         </pre>
         <div className="term-actions">
           {edited && (

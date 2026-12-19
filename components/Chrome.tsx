@@ -38,6 +38,35 @@ export default function Chrome() {
   const [toast, setToast] = useState("");
   const [seen, setSeen] = useState<Set<string>>(() => new Set(["top"]));
   const [sheet, setSheet] = useState(false);
+  const [scrub, setScrub] = useState<number | null>(null);
+  const press = useRef<{ timer?: number; x: number; y: number; scrubbing: boolean; skipClick: boolean }>({
+    x: 0,
+    y: 0,
+    scrubbing: false,
+    skipClick: false,
+  });
+  const panelRef = useRef<HTMLElement>(null);
+
+  // Which section label is nearest the finger, measured against the panel rows.
+  const indexAt = (y: number) => {
+    const rows = panelRef.current?.querySelectorAll("a");
+    if (!rows || rows.length === 0) return 0;
+    let best = 0;
+    let dist = Infinity;
+    rows.forEach((row, i) => {
+      const r = row.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - y);
+      if (d < dist) {
+        dist = d;
+        best = i;
+      }
+    });
+    return best;
+  };
+  const jump = (i: number) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(sections[i].id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  };
   const dialog = useRef<HTMLDialogElement>(null);
   const mod = useSyncExternalStore(noop, () => (isMac() ? "⌘" : "Ctrl"), () => "Ctrl");
 
@@ -151,7 +180,7 @@ export default function Chrome() {
           <kbd>{mod}</kbd>
           <kbd>K</kbd>
         </button>
-        <a className="topbar-cta" href={`mailto:${profile.email}`}>
+        <a className="topbar-cta" href="#contact" aria-current={current === "contact" ? "location" : undefined}>
           contact
         </a>
       </header>
@@ -237,14 +266,15 @@ export default function Chrome() {
 
       <div className="lines" data-open={sheet ? "" : undefined}>
         {sheet && <button type="button" className="lines-scrim" aria-label="Close sections" onClick={() => setSheet(false)} />}
-        <nav className="lines-panel" id="lines-panel" aria-label="Sections" hidden={!sheet}>
+        <nav className="lines-panel" id="lines-panel" aria-label="Sections" hidden={!sheet} ref={panelRef}>
           <ol>
-            {sections.map((s) => (
+            {sections.map((s, i) => (
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
                   aria-current={current === s.id ? "location" : undefined}
                   data-seen={seen.has(s.id) ? "" : undefined}
+                  data-scrub={scrub === i ? "" : undefined}
                   onClick={() => setSheet(false)}
                 >
                   <span className="lines-n">{s.n === "~" ? "~" : `[${s.n}]`}</span>
@@ -253,6 +283,7 @@ export default function Chrome() {
               </li>
             ))}
           </ol>
+          <p className="lines-tip t-dim">tip: hold the lines and slide to jump</p>
         </nav>
         <button
           type="button"
@@ -260,13 +291,61 @@ export default function Chrome() {
           aria-expanded={sheet}
           aria-controls="lines-panel"
           aria-label={`Sections, now at ${sections.find((s) => s.id === current)?.label}`}
-          onClick={() => setSheet((v) => !v)}
+          onClick={() => {
+            if (press.current.skipClick) {
+              press.current.skipClick = false;
+              return;
+            }
+            setSheet((v) => !v);
+          }}
+          onContextMenu={(e) => e.preventDefault()}
+          onPointerDown={(e) => {
+            const p = press.current;
+            p.x = e.clientX;
+            p.y = e.clientY;
+            p.scrubbing = false;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            window.clearTimeout(p.timer);
+            p.timer = window.setTimeout(() => {
+              p.scrubbing = true;
+              setSheet(true);
+              navigator.vibrate?.(8);
+              requestAnimationFrame(() => setScrub(indexAt(p.y)));
+            }, 320);
+          }}
+          onPointerMove={(e) => {
+            const p = press.current;
+            p.y = e.clientY;
+            if (p.scrubbing) {
+              setScrub(indexAt(e.clientY));
+            } else if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) {
+              window.clearTimeout(p.timer);
+            }
+          }}
+          onPointerUp={() => {
+            const p = press.current;
+            window.clearTimeout(p.timer);
+            if (p.scrubbing) {
+              p.scrubbing = false;
+              p.skipClick = true;
+              if (scrub !== null) jump(scrub);
+              setScrub(null);
+              setSheet(false);
+            }
+          }}
+          onPointerCancel={() => {
+            const p = press.current;
+            window.clearTimeout(p.timer);
+            p.scrubbing = false;
+            setScrub(null);
+          }}
         >
-          {sections.map((s) => (
+          {sections.map((s, i) => (
             <i
               key={s.id}
               data-active={current === s.id ? "" : undefined}
               data-seen={seen.has(s.id) ? "" : undefined}
+              data-scrub={scrub === i ? "" : undefined}
             />
           ))}
         </button>
