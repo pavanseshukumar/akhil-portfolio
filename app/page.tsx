@@ -46,18 +46,26 @@ export default function Home() {
 
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="hero-prompt">
-              <span className="t-ok">➜</span> <span className="t-blue">~</span> whoami
-            </p>
-            <h1 className="hero-name">
-              <Scramble text={profile.name} />
-              <span className="hero-cursor" aria-hidden>
-                _
-              </span>
-            </h1>
+            <div className="hero-head">
+              <p className="hero-prompt">
+                <span className="t-ok">➜</span> <span className="t-blue">~</span> whoami
+              </p>
+              <h1 className="hero-name">
+                <Scramble text={profile.name} />
+                <span className="hero-cursor" aria-hidden>
+                  _
+                </span>
+              </h1>
+              <p className="hero-tag">
+                <span className="hero-tag-role">{profile.role}</span>
+                <span className="hero-tag-at">
+                  <span className="t-dim">@</span> L&amp;T Technology Services
+                </span>
+              </p>
+            </div>
+
             <p className="hero-role">
-              Machine learning engineer. I build models that <em>read engineering documents</em>: OCR, knowledge
-              graphs, search and question answering.
+              I build models that read engineering documents: OCR, knowledge graphs, search and question answering.
             </p>
 
             <dl className="card">
