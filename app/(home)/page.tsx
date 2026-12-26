@@ -10,7 +10,7 @@ import OcrPipeline from "@/components/OcrPipeline";
 import Reveal from "@/components/Reveal";
 import Scramble from "@/components/Scramble";
 import Terminal from "@/components/Terminal";
-import { education, profile, projects, skills } from "./data";
+import { education, profile, projects, skills } from "@/app/data";
 
 export default function Home() {
   let ln = 0;
