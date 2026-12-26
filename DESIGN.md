@@ -80,7 +80,7 @@ Archivo throughout, wide and heavy for headings, normal width for reading. No mo
 
 ## Navigation
 
-A strip of white paper with one folded corner, fixed at the top centre, so it stands out from the sky and everything flying in it. A yellow marker slides to the current section or the link under the pointer. The name joins the strip once the big one has scrolled away. At 900px and below, or on a phone on its side, the strip hides while scrolling down and returns on scrolling up.
+A strip of white paper with one folded corner, fixed at the top centre, so it stands out from the sky and everything flying in it. A yellow marker slides to the current section or the link under the pointer. The name joins the strip once the big one has scrolled away. After a thin fold line, the last link switches to the notebook design; at 760px and below it is only the two arrows. At 900px and below, or on a phone on its side, the strip hides while scrolling down and returns on scrolling up.
 
 ## Do and don't
 

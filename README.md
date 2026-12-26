@@ -13,7 +13,7 @@ npm run build && npm start
 
 All facts live in `app/data.ts`, shared by both. Add LinkedIn, GitHub and Kaggle URLs there; empty links are hidden. Résumé: `public/Akhil_Ram_Resume.pdf`.
 
-Each design has its own root layout and styles, so neither affects the other.
+Each design has its own root layout and styles, so neither affects the other. The top bar of each links to the other one; the notebook's command palette does too.
 
 ## Notebook design
 
