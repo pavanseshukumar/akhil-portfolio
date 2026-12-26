@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { profile } from "@/app/data";
+import { Swap } from "@/components/Icons";
 
 const sections = [
   { id: "top", label: "home", file: "README.md", n: "~" },
@@ -29,6 +32,7 @@ const noop = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 export default function Chrome() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
@@ -86,9 +90,10 @@ export default function Chrome() {
         },
       },
       { label: "Open résumé (PDF)", hint: "resume.pdf", run: () => window.open(profile.resume, "_blank", "noopener") },
+      { label: "Switch to the paper design", hint: "/paper", run: () => router.push("/paper") },
       { label: "Write an email", hint: "mailto:", run: () => (window.location.href = `mailto:${profile.email}`) },
     ],
-    [],
+    [router],
   );
 
   const shown = actions.filter((a) => (a.label + a.hint).toLowerCase().includes(q.toLowerCase()));
@@ -180,6 +185,13 @@ export default function Chrome() {
           <kbd>{mod}</kbd>
           <kbd>K</kbd>
         </button>
+        {/* The two designs have separate root layouts, so this is a full page load and prefetching would be wasted. */}
+        <Link className="topbar-swap" href="/paper" prefetch={false} aria-label="Switch to the paper design">
+          <Swap />
+          <span>
+            paper<span className="topbar-swap-more"> design</span>
+          </span>
+        </Link>
         <a className="topbar-cta" href="#contact" aria-current={current === "contact" ? "location" : undefined}>
           contact
         </a>

@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Swap } from "@/components/Icons";
 
 const items = [
   ["work", "Work"],
@@ -86,6 +88,11 @@ export default function Nav() {
         ))}
         </ul>
       </div>
+      {/* The two designs have separate root layouts, so this is a full page load and prefetching would be wasted. */}
+      <Link className="bar-swap" href="/" prefetch={false} aria-label="Switch to the notebook design" title="Switch to the notebook design">
+        <Swap />
+        <span>Notebook design</span>
+      </Link>
     </nav>
   );
 }
